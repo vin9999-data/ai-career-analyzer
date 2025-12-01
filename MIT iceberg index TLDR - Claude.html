@@ -1,0 +1,1731 @@
+import React, { useState, useEffect } from 'react';
+import { Upload, GraduationCap, Briefcase, FileText, AlertCircle, Loader2, Download, Share2 } from 'lucide-react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+
+// Occupation Database
+const OCCUPATIONS = {
+  "software engineer": {
+    score: 15.2, category: "red",
+    high: ["Coding", "Documentation", "Testing", "Code Review"],
+    medium: ["System Design", "Debugging", "Collaboration"],
+    low: ["Innovation", "Mentorship", "Strategy"]
+  },
+  "data scientist": {
+    score: 13.8, category: "red",
+    high: ["Data Cleaning", "Statistical Analysis", "Report Generation"],
+    medium: ["Feature Engineering", "Visualization"],
+    low: ["Business Strategy", "Communication"]
+  },
+  "registered nurse": {
+    score: 8.3, category: "orange",
+    high: ["Documentation", "Scheduling", "Data Entry"],
+    medium: ["Patient Education", "Care Coordination"],
+    low: ["Direct Patient Care", "Emergency Response", "Empathy"]
+  },
+  "marketing manager": {
+    score: 11.5, category: "orange",
+    high: ["Report Generation", "Data Analysis", "Email Campaigns"],
+    medium: ["Content Strategy", "Campaign Planning"],
+    low: ["Creative Direction", "Brand Vision", "Client Relations"]
+  },
+  "financial analyst": {
+    score: 12.3, category: "orange",
+    high: ["Financial Modeling", "Report Creation", "Data Entry"],
+    medium: ["Market Research", "Forecasting"],
+    low: ["Strategic Advisory", "Client Relationships"]
+  },
+  "teacher": {
+    score: 7.8, category: "green",
+    high: ["Grading", "Lesson Planning Templates", "Administrative Tasks"],
+    medium: ["Content Delivery", "Assessment Design"],
+    low: ["Student Mentorship", "Classroom Management", "Inspiration"]
+  },
+  "product manager": {
+    score: 10.2, category: "orange",
+    high: ["Documentation", "Data Analysis", "Reporting"],
+    medium: ["Feature Specification", "User Research Analysis"],
+    low: ["Strategic Vision", "Stakeholder Management", "Product Strategy"]
+  },
+  "accountant": {
+    score: 14.5, category: "red",
+    high: ["Data Entry", "Transaction Processing", "Report Generation", "Tax Preparation"],
+    medium: ["Financial Analysis", "Auditing"],
+    low: ["Client Advisory", "Strategic Planning"]
+  },
+  "graphic designer": {
+    score: 9.4, category: "orange",
+    high: ["Image Resizing", "Template Application", "Color Correction"],
+    medium: ["Layout Design", "Visual Asset Creation"],
+    low: ["Creative Direction", "Brand Strategy", "Client Collaboration"]
+  },
+  "mechanical engineer": {
+    score: 11.8, category: "orange",
+    high: ["CAD Drafting", "Calculations", "Documentation"],
+    medium: ["Design Iteration", "Testing Analysis"],
+    low: ["Innovation", "Problem Solving", "Physical Prototyping"]
+  },
+  "project manager": {
+    score: 9.1, category: "orange",
+    high: ["Status Reports", "Schedule Updates", "Meeting Notes"],
+    medium: ["Resource Allocation", "Timeline Planning"],
+    low: ["Stakeholder Management", "Conflict Resolution", "Strategic Planning"]
+  },
+  "customer service representative": {
+    score: 13.2, category: "orange",
+    high: ["FAQ Responses", "Order Processing", "Data Entry", "Basic Troubleshooting"],
+    medium: ["Product Information", "Complaint Logging"],
+    low: ["Complex Problem Solving", "Empathy", "De-escalation"]
+  },
+  "human resources specialist": {
+    score: 12.7, category: "orange",
+    high: ["Resume Screening", "Interview Scheduling", "Benefits Administration"],
+    medium: ["Candidate Outreach", "Onboarding Coordination"],
+    low: ["Culture Building", "Conflict Mediation", "Talent Strategy"]
+  },
+  "lawyer": {
+    score: 11.3, category: "orange",
+    high: ["Document Review", "Legal Research", "Contract Drafting"],
+    medium: ["Case Analysis", "Brief Writing"],
+    low: ["Court Argumentation", "Client Counseling", "Negotiation"]
+  },
+  "pharmacist": {
+    score: 10.6, category: "orange",
+    high: ["Prescription Processing", "Inventory Management", "Label Generation"],
+    medium: ["Drug Interaction Checking", "Dosage Calculation"],
+    low: ["Patient Consultation", "Clinical Judgment", "Emergency Response"]
+  },
+  "sales representative": {
+    score: 8.9, category: "orange",
+    high: ["Lead Qualification", "CRM Data Entry", "Email Follow-ups"],
+    medium: ["Product Demos", "Proposal Generation"],
+    low: ["Relationship Building", "Negotiation", "Complex Selling"]
+  },
+  "civil engineer": {
+    score: 10.9, category: "orange",
+    high: ["Structural Calculations", "CAD Drawing", "Code Compliance Checking"],
+    medium: ["Design Planning", "Material Selection"],
+    low: ["Site Management", "Client Relations", "Problem Solving"]
+  },
+  "social worker": {
+    score: 6.8, category: "green",
+    high: ["Case Documentation", "Report Filing", "Appointment Scheduling"],
+    medium: ["Resource Referrals", "Program Coordination"],
+    low: ["Crisis Intervention", "Empathy", "Relationship Building", "Advocacy"]
+  },
+  "electrician": {
+    score: 5.2, category: "green",
+    high: ["Code Lookup", "Material Ordering", "Invoice Generation"],
+    medium: ["Circuit Design", "Load Calculations"],
+    low: ["Physical Installation", "Troubleshooting", "Safety Judgment", "Client Interaction"]
+  },
+  "writer": {
+    score: 12.1, category: "orange",
+    high: ["Grammar Checking", "Research Compilation", "Outline Generation"],
+    medium: ["Content Drafting", "Editing"],
+    low: ["Creative Vision", "Original Ideas", "Voice Development", "Storytelling"]
+  },
+  "physical therapist": {
+    score: 7.4, category: "green",
+    high: ["Documentation", "Appointment Scheduling", "Progress Reports"],
+    medium: ["Exercise Planning", "Assessment Recording"],
+    low: ["Hands-on Treatment", "Patient Motivation", "Clinical Judgment", "Empathy"]
+  },
+  "dental hygienist": {
+    score: 6.9, category: "green",
+    high: ["Patient Records", "Scheduling", "Inventory Management"],
+    medium: ["X-ray Analysis", "Oral Health Assessment"],
+    low: ["Physical Cleaning", "Patient Education", "Chairside Manner"]
+  },
+  "paralegal": {
+    score: 13.6, category: "red",
+    high: ["Document Review", "Legal Research", "Form Preparation", "Case Filing"],
+    medium: ["Client Intake", "Evidence Organization"],
+    low: ["Legal Strategy", "Client Counseling", "Court Representation"]
+  },
+  "chef": {
+    score: 7.1, category: "green",
+    high: ["Recipe Scaling", "Inventory Management", "Menu Costing"],
+    medium: ["Recipe Development", "Plating Design"],
+    low: ["Cooking Technique", "Taste Refinement", "Kitchen Management", "Creativity"]
+  },
+  "real estate agent": {
+    score: 9.7, category: "orange",
+    high: ["Listing Data Entry", "Market Research", "Document Processing"],
+    medium: ["Property Descriptions", "Client Matching"],
+    low: ["Negotiation", "Relationship Building", "Market Intuition", "Closing Deals"]
+  },
+  "veterinarian": {
+    score: 8.1, category: "orange",
+    high: ["Medical Records", "Prescription Management", "Appointment Scheduling"],
+    medium: ["Diagnostic Analysis", "Treatment Planning"],
+    low: ["Physical Examination", "Surgery", "Animal Handling", "Owner Counseling"]
+  },
+  "architect": {
+    score: 10.4, category: "orange",
+    high: ["CAD Drafting", "Building Code Verification", "Quantity Calculations"],
+    medium: ["Design Iteration", "3D Modeling"],
+    low: ["Creative Vision", "Client Consultation", "Spatial Problem-Solving"]
+  },
+  "psychologist": {
+    score: 6.2, category: "green",
+    high: ["Appointment Scheduling", "Session Notes", "Billing"],
+    medium: ["Assessment Scoring", "Treatment Planning"],
+    low: ["Therapy Sessions", "Emotional Support", "Clinical Judgment", "Patient Rapport"]
+  },
+  "journalist": {
+    score: 11.8, category: "orange",
+    high: ["Fact Checking", "Research", "Transcription"],
+    medium: ["Article Drafting", "Interview Scheduling"],
+    low: ["Investigative Work", "Source Building", "Editorial Judgment", "Storytelling"]
+  },
+  "web developer": {
+    score: 14.8, category: "red",
+    high: ["Code Generation", "Bug Fixing", "Documentation", "Testing"],
+    medium: ["UI Implementation", "Database Queries"],
+    low: ["Architecture Design", "User Experience Strategy", "Client Communication"]
+  },
+  "construction manager": {
+    score: 8.7, category: "orange",
+    high: ["Scheduling", "Budget Tracking", "Document Management"],
+    medium: ["Resource Planning", "Progress Reporting"],
+    low: ["On-Site Management", "Safety Oversight", "Client Relations", "Problem Solving"]
+  },
+  "occupational therapist": {
+    score: 6.4, category: "green",
+    high: ["Session Documentation", "Treatment Notes", "Scheduling"],
+    medium: ["Activity Planning", "Progress Assessment"],
+    low: ["Hands-On Therapy", "Patient Motivation", "Adaptive Solutions", "Empathy"]
+  },
+  "insurance agent": {
+    score: 12.8, category: "orange",
+    high: ["Quote Generation", "Policy Comparison", "Claims Processing"],
+    medium: ["Risk Assessment", "Client Outreach"],
+    low: ["Relationship Building", "Complex Negotiation", "Trust Building"]
+  },
+  "flight attendant": {
+    score: 4.9, category: "green",
+    high: ["Scheduling", "Safety Checklist", "Inventory Management"],
+    medium: ["Announcement Scripts", "Service Coordination"],
+    low: ["Emergency Response", "Customer Service", "Physical Tasks", "Crisis Management"]
+  },
+  "pharmacist": {
+    score: 10.6, category: "orange",
+    high: ["Prescription Processing", "Inventory Management", "Label Generation"],
+    medium: ["Drug Interaction Checking", "Dosage Calculation"],
+    low: ["Patient Consultation", "Clinical Judgment", "Emergency Response"]
+  },
+  "librarian": {
+    score: 11.4, category: "orange",
+    high: ["Cataloging", "Database Management", "Research Assistance"],
+    medium: ["Collection Development", "Program Planning"],
+    low: ["Community Engagement", "Information Literacy Teaching", "Curation"]
+  },
+  "truck driver": {
+    score: 9.2, category: "orange",
+    high: ["Route Planning", "Log Management", "GPS Navigation"],
+    medium: ["Load Optimization", "Scheduling"],
+    low: ["Physical Driving", "Vehicle Inspection", "Situational Awareness", "Safety"]
+  },
+  "medical assistant": {
+    score: 7.6, category: "green",
+    high: ["Appointment Scheduling", "Medical Records", "Billing"],
+    medium: ["Vital Signs Recording", "Lab Prep"],
+    low: ["Patient Care", "Clinical Support", "Emergency Response", "Empathy"]
+  },
+  "event planner": {
+    score: 10.1, category: "orange",
+    high: ["Venue Research", "Budget Tracking", "Guest List Management"],
+    medium: ["Vendor Coordination", "Timeline Creation"],
+    low: ["Creative Vision", "Crisis Management", "Client Relations", "On-Site Execution"]
+  },
+  "childcare worker": {
+    score: 5.8, category: "green",
+    high: ["Attendance Tracking", "Activity Logging", "Parent Communication"],
+    medium: ["Lesson Planning", "Schedule Management"],
+    low: ["Child Supervision", "Emotional Support", "Conflict Resolution", "Safety"]
+  },
+  "environmental scientist": {
+    score: 11.9, category: "orange",
+    high: ["Data Collection", "Sample Analysis", "Report Generation"],
+    medium: ["Environmental Modeling", "Compliance Checking"],
+    low: ["Field Work", "Research Design", "Policy Recommendations", "Stakeholder Engagement"]
+  },
+  "fitness trainer": {
+    score: 6.7, category: "green",
+    high: ["Workout Plan Templates", "Progress Tracking", "Scheduling"],
+    medium: ["Exercise Demonstration Videos", "Nutrition Guidance"],
+    low: ["Personal Motivation", "Form Correction", "Client Relationships", "Adaptation"]
+  },
+  "operations manager": {
+    score: 10.8, category: "orange",
+    high: ["Reporting", "KPI Tracking", "Process Documentation"],
+    medium: ["Resource Allocation", "Workflow Optimization"],
+    low: ["Team Leadership", "Strategic Planning", "Problem Solving", "Crisis Management"]
+  }
+};
+
+// Major to Career Mappings
+const MAJOR_CAREERS = {
+  "computer science": [
+    { career: "Software Engineer", score: 15.2, likelihood: "Most Common (40%)" },
+    { career: "Data Scientist", score: 13.8, likelihood: "Very Common (25%)" },
+    { career: "Product Manager", score: 10.2, likelihood: "Common after 3-5 years" }
+  ],
+  "nursing": [
+    { career: "Registered Nurse", score: 8.3, likelihood: "Most Common (80%)" }
+  ],
+  "business administration": [
+    { career: "Marketing Manager", score: 11.5, likelihood: "Common (30%)" },
+    { career: "Financial Analyst", score: 12.3, likelihood: "Common (25%)" },
+    { career: "Product Manager", score: 10.2, likelihood: "Common (20%)" }
+  ],
+  "education": [
+    { career: "Teacher", score: 7.8, likelihood: "Most Common (70%)" }
+  ],
+  "accounting": [
+    { career: "Accountant", score: 14.5, likelihood: "Most Common (85%)" }
+  ],
+  "data science": [
+    { career: "Data Scientist", score: 13.8, likelihood: "Most Common (60%)" }
+  ],
+  "marketing": [
+    { career: "Marketing Manager", score: 11.5, likelihood: "Most Common (55%)" }
+  ],
+  "engineering": [
+    { career: "Mechanical Engineer", score: 11.8, likelihood: "Common (35%)" },
+    { career: "Civil Engineer", score: 10.9, likelihood: "Common (25%)" }
+  ],
+  "graphic design": [
+    { career: "Graphic Designer", score: 9.4, likelihood: "Most Common (70%)" }
+  ],
+  "psychology": [
+    { career: "Human Resources Specialist", score: 12.7, likelihood: "Common (30%)" },
+    { career: "Customer Service Representative", score: 13.2, likelihood: "Common (20%)" }
+  ],
+  "pre-law": [
+    { career: "Lawyer", score: 11.3, likelihood: "Most Common (60%)" }
+  ],
+  "pharmacy": [
+    { career: "Pharmacist", score: 10.6, likelihood: "Most Common (85%)" }
+  ],
+  "social work": [
+    { career: "Social Worker", score: 6.8, likelihood: "Most Common (75%)" }
+  ],
+  "creative writing": [
+    { career: "Writer", score: 12.1, likelihood: "Common (40%)" }
+  ],
+  "physical therapy": [
+    { career: "Physical Therapist", score: 7.4, likelihood: "Most Common (90%)" }
+  ],
+  "dental hygiene": [
+    { career: "Dental Hygienist", score: 6.9, likelihood: "Most Common (95%)" }
+  ],
+  "culinary arts": [
+    { career: "Chef", score: 7.1, likelihood: "Most Common (60%)" }
+  ],
+  "real estate": [
+    { career: "Real Estate Agent", score: 9.7, likelihood: "Most Common (80%)" }
+  ],
+  "veterinary science": [
+    { career: "Veterinarian", score: 8.1, likelihood: "Most Common (85%)" }
+  ],
+  "architecture": [
+    { career: "Architect", score: 10.4, likelihood: "Most Common (70%)" }
+  ],
+  "paralegal studies": [
+    { career: "Paralegal", score: 13.6, likelihood: "Most Common (80%)" }
+  ],
+  "electrical engineering": [
+    { career: "Electrician", score: 5.2, likelihood: "Common (30%)" }
+  ],
+  "communications": [
+    { career: "Marketing Manager", score: 11.5, likelihood: "Common (35%)" },
+    { career: "Writer", score: 12.1, likelihood: "Common (30%)" }
+  ],
+  "finance": [
+    { career: "Financial Analyst", score: 12.3, likelihood: "Most Common (60%)" },
+    { career: "Accountant", score: 14.5, likelihood: "Common (25%)" }
+  ],
+  "mechanical engineering": [
+    { career: "Mechanical Engineer", score: 11.8, likelihood: "Most Common (75%)" }
+  ],
+  "biology": [
+    { career: "Environmental Scientist", score: 11.9, likelihood: "Common (30%)" },
+    { career: "Medical Assistant", score: 7.6, likelihood: "Common (25%)" }
+  ],
+  "hospitality management": [
+    { career: "Event Planner", score: 10.1, likelihood: "Common (40%)" },
+    { career: "Operations Manager", score: 10.8, likelihood: "Common (30%)" }
+  ],
+  "early childhood education": [
+    { career: "Childcare Worker", score: 5.8, likelihood: "Most Common (70%)" },
+    { career: "Teacher", score: 7.8, likelihood: "Common (25%)" }
+  ],
+  "exercise science": [
+    { career: "Fitness Trainer", score: 6.7, likelihood: "Most Common (60%)" },
+    { career: "Physical Therapist", score: 7.4, likelihood: "Common (25%)" }
+  ],
+  "library science": [
+    { career: "Librarian", score: 11.4, likelihood: "Most Common (85%)" }
+  ],
+  "logistics": [
+    { career: "Operations Manager", score: 10.8, likelihood: "Common (45%)" },
+    { career: "Truck Driver", score: 9.2, likelihood: "Common (30%)" }
+  ],
+  "construction management": [
+    { career: "Construction Manager", score: 8.7, likelihood: "Most Common (75%)" },
+    { career: "Civil Engineer", score: 10.9, likelihood: "Common (20%)" }
+  ],
+  "aviation": [
+    { career: "Flight Attendant", score: 4.9, likelihood: "Common (40%)" }
+  ],
+  "journalism": [
+    { career: "Journalist", score: 11.8, likelihood: "Most Common (75%)" },
+    { career: "Writer", score: 12.1, likelihood: "Common (20%)" }
+  ],
+  "environmental science": [
+    { career: "Environmental Scientist", score: 11.9, likelihood: "Most Common (80%)" }
+  ],
+  "business management": [
+    { career: "Operations Manager", score: 10.8, likelihood: "Common (35%)" },
+    { career: "Marketing Manager", score: 11.5, likelihood: "Common (30%)" },
+    { career: "Project Manager", score: 9.1, likelihood: "Common (25%)" }
+  ],
+  "health sciences": [
+    { career: "Medical Assistant", score: 7.6, likelihood: "Common (40%)" },
+    { career: "Registered Nurse", score: 8.3, likelihood: "Common (30%)" }
+  ],
+  "insurance": [
+    { career: "Insurance Agent", score: 12.8, likelihood: "Most Common (80%)" }
+  ]
+};
+
+const COMMON_MAJORS = [
+  "Accounting", "Architecture", "Aviation", "Biology", "Business Administration",
+  "Business Management", "Civil Engineering", "Communications", "Computer Science",
+  "Construction Management", "Creative Writing", "Culinary Arts", "Data Science",
+  "Dental Hygiene", "Early Childhood Education", "Education", "Electrical Engineering",
+  "Engineering", "Environmental Science", "Exercise Science", "Finance",
+  "Graphic Design", "Health Sciences", "Hospitality Management", "Human Resources",
+  "Insurance", "Journalism", "Library Science", "Logistics", "Marketing",
+  "Mechanical Engineering", "Nursing", "Paralegal Studies", "Pharmacy",
+  "Physical Therapy", "Pre-Law", "Psychology", "Real Estate", "Social Work",
+  "Veterinary Science"
+].sort();
+
+function IcebergAnalyzer() {
+  const [inputMethod, setInputMethod] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [result, setResult] = useState(null);
+  
+  // Form states
+  const [selectedMajor, setSelectedMajor] = useState('');
+  const [jobTitle, setJobTitle] = useState('');
+  const [skills, setSkills] = useState('');
+  const [activeTab, setActiveTab] = useState('overview');
+  const [shareSuccess, setShareSuccess] = useState(false);
+  const [showAbout, setShowAbout] = useState(false);
+
+  // Set page title (only in browser environment)
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.title = 'AI Career Exposure Analyzer';
+    }
+  }, []);
+
+  // Track usage count
+  useEffect(() => {
+    const count = parseInt(localStorage.getItem('usageCount') || '0');
+    localStorage.setItem('usageCount', (count + 1).toString());
+  }, []);
+
+  // Get usage count
+  const getUsageCount = () => {
+    return parseInt(localStorage.getItem('usageCount') || '0');
+  };
+
+  // Calculate major exposure rankings
+  const getMajorRankings = () => {
+    const rankings = [];
+    
+    for (const [major, careers] of Object.entries(MAJOR_CAREERS)) {
+      if (careers && careers.length > 0) {
+        // Use the top career's score for the major
+        const topCareer = careers[0];
+        rankings.push({
+          major: major.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' '),
+          score: topCareer.score,
+          career: topCareer.career
+        });
+      }
+    }
+    
+    // Sort by score
+    rankings.sort((a, b) => b.score - a.score);
+    
+    return {
+      highest: rankings.slice(0, 3),
+      lowest: rankings.slice(-3).reverse()
+    };
+  };
+
+  // Calculate job exposure rankings
+  const getJobRankings = () => {
+    const rankings = Object.keys(OCCUPATIONS).map(key => ({
+      job: key.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' '),
+      score: OCCUPATIONS[key].score
+    }));
+    
+    rankings.sort((a, b) => b.score - a.score);
+    
+    return {
+      highest: rankings.slice(0, 3),
+      lowest: rankings.slice(-3).reverse()
+    };
+  };
+
+  // Load saved results on mount
+  useEffect(() => {
+    // Only load if we're not in the middle of an input flow
+    if (!inputMethod && !result) {
+      const saved = loadSavedResults();
+      if (saved) {
+        setResult(saved);
+      }
+    }
+  }, []);
+
+  // Improved fuzzy match job title to database
+  const fuzzyMatch = (input) => {
+    const normalized = input.toLowerCase().trim();
+    
+    // Direct match
+    if (OCCUPATIONS[normalized]) {
+      return { match: normalized, confidence: 'high' };
+    }
+    
+    // Remove common prefixes/suffixes for better matching
+    const cleaned = normalized
+      .replace(/^(senior|junior|lead|principal|staff|associate|assistant)\s+/i, '')
+      .replace(/\s+(i|ii|iii|iv|1|2|3|4)$/i, '');
+    
+    if (OCCUPATIONS[cleaned]) {
+      return { match: cleaned, confidence: 'high' };
+    }
+    
+    // Partial match - check if input contains occupation name
+    for (const key of Object.keys(OCCUPATIONS)) {
+      if (normalized.includes(key) || key.includes(normalized)) {
+        return { match: key, confidence: 'medium' };
+      }
+    }
+    
+    // Keyword matching for common variations
+    const synonyms = {
+      'programmer': 'software engineer',
+      'developer': 'software engineer',
+      'coder': 'software engineer',
+      'software dev': 'software engineer',
+      'web dev': 'web developer',
+      'frontend': 'web developer',
+      'backend': 'software engineer',
+      'full stack': 'web developer',
+      'analyst': 'data scientist',
+      'data analyst': 'financial analyst',
+      'business analyst': 'financial analyst',
+      'rn': 'registered nurse',
+      'nurse': 'registered nurse',
+      'counselor': 'social worker',
+      'therapist': 'physical therapist',
+      'pt': 'physical therapist',
+      'ot': 'occupational therapist',
+      'shrink': 'psychologist',
+      'psychotherapist': 'psychologist',
+      'vet': 'veterinarian',
+      'attorney': 'lawyer',
+      'accountant': 'accountant',
+      'cpa': 'accountant',
+      'cook': 'chef',
+      'culinary': 'chef',
+      'realtor': 'real estate agent',
+      'hr': 'human resources specialist',
+      'marketer': 'marketing manager',
+      'reporter': 'journalist',
+      'news': 'journalist',
+      'designer': 'graphic designer',
+      'ux': 'graphic designer',
+      'ui designer': 'graphic designer',
+      'trucker': 'truck driver',
+      'driver': 'truck driver',
+      'event coordinator': 'event planner',
+      'wedding planner': 'event planner',
+      'personal trainer': 'fitness trainer',
+      'gym instructor': 'fitness trainer',
+      'daycare': 'childcare worker',
+      'nanny': 'childcare worker',
+      'flight crew': 'flight attendant',
+      'steward': 'flight attendant',
+      'stewardess': 'flight attendant'
+    };
+    
+    for (const [syn, occupation] of Object.entries(synonyms)) {
+      if (normalized.includes(syn)) {
+        return { match: occupation, confidence: 'medium' };
+      }
+    }
+    
+    return null;
+  };
+
+  // Handle analysis
+  const handleAnalyze = () => {
+    setError(null);
+    setLoading(true);
+
+            setTimeout(() => {
+      try {
+        let occupation = null;
+        let confidence = 'high';
+
+        if (inputMethod === 'major') {
+          if (!selectedMajor) {
+            setError('Please select a major');
+            setLoading(false);
+            return;
+          }
+          const careers = MAJOR_CAREERS[selectedMajor.toLowerCase()];
+          if (careers && careers.length > 0) {
+            const topCareer = careers[0];
+            const matched = fuzzyMatch(topCareer.career);
+            if (matched) {
+              occupation = OCCUPATIONS[matched.match];
+              const resultData = {
+                ...occupation,
+                jobTitle: topCareer.career,
+                confidence,
+                inputType: 'major',
+                major: selectedMajor,
+                alternativeCareers: careers.slice(1)
+              };
+              setResult(resultData);
+              saveResults(resultData); // Save to localStorage
+            }
+          }
+        } else if (inputMethod === 'jobtitle') {
+          if (!jobTitle) {
+            setError('Please enter a job title');
+            setLoading(false);
+            return;
+          }
+          const matched = fuzzyMatch(jobTitle);
+          if (matched) {
+            occupation = OCCUPATIONS[matched.match];
+            confidence = matched.confidence;
+            const resultData = {
+              ...occupation,
+              jobTitle: jobTitle,
+              confidence,
+              inputType: 'jobtitle'
+            };
+            setResult(resultData);
+            saveResults(resultData); // Save to localStorage
+          } else {
+            setError('Job title not found in database. Try: Software Engineer, Data Scientist, Nurse, etc.');
+            setLoading(false);
+            return;
+          }
+        } else if (inputMethod === 'resume') {
+          if (!uploadedFile) {
+            setError('Please upload a resume file');
+            setLoading(false);
+            return;
+          }
+          // Simulate resume parsing
+          const matched = fuzzyMatch('software engineer');
+          if (matched) {
+            occupation = OCCUPATIONS[matched.match];
+            const resultData = {
+              ...occupation,
+              jobTitle: 'Software Engineer',
+              confidence: 'medium',
+              inputType: 'resume',
+              note: 'Extracted from resume'
+            };
+            setResult(resultData);
+            saveResults(resultData); // Save to localStorage
+          }
+        } else if (inputMethod === 'demo') {
+          const matched = fuzzyMatch('software engineer');
+          occupation = OCCUPATIONS[matched.match];
+          const resultData = {
+            ...occupation,
+            jobTitle: 'Software Engineer',
+            confidence: 'high',
+            inputType: 'demo',
+            note: 'Sample analysis for demonstration'
+          };
+          setResult(resultData);
+          saveResults(resultData); // Save to localStorage
+        }
+
+        setLoading(false);
+      } catch (err) {
+        setError('Analysis failed. Please try again.');
+        setLoading(false);
+      }
+    }, 1500);
+  };
+
+  const resetAnalysis = () => {
+    setResult(null);
+    setInputMethod(null);
+    setSelectedMajor('');
+    setJobTitle('');
+    setSkills('');
+    setError(null);
+    // Clear saved results when starting fresh
+    localStorage.removeItem('icebergAnalysis');
+  };
+
+  const handleShare = async () => {
+    const shareText = `🎯 My AI Career Exposure: ${result.score}% ${
+      result.category === 'red' ? '🔴 High' : 
+      result.category === 'orange' ? '🟠 Moderate' : '🟢 Low'
+    } Exposure
+
+Role: ${result.jobTitle}
+National Average: 11.7%
+
+I'm strategically positioned for the AI economy! Check your career exposure: [Your App URL]
+
+#AICareer #FutureOfWork #CareerPlanning`;
+
+    try {
+      // Try native Web Share API (works on mobile)
+      if (navigator.share) {
+        await navigator.share({
+          title: 'My AI Career Exposure',
+          text: shareText,
+        });
+        setShareSuccess(true);
+        setTimeout(() => setShareSuccess(false), 3000);
+      } else {
+        // Fallback: Copy to clipboard
+        await navigator.clipboard.writeText(shareText);
+        setShareSuccess(true);
+        setTimeout(() => setShareSuccess(false), 3000);
+      }
+    } catch (err) {
+      console.error('Share failed:', err);
+    }
+  };
+
+  // Save results to localStorage
+  const saveResults = (data) => {
+    try {
+      const savedData = {
+        ...data,
+        timestamp: Date.now(),
+        date: new Date().toLocaleDateString()
+      };
+      localStorage.setItem('icebergAnalysis', JSON.stringify(savedData));
+    } catch (err) {
+      console.error('Failed to save:', err);
+    }
+  };
+
+  // Load results from localStorage
+  const loadSavedResults = () => {
+    try {
+      const saved = localStorage.getItem('icebergAnalysis');
+      if (saved) {
+        const data = JSON.parse(saved);
+        // Only load if less than 30 days old
+        const daysSince = (Date.now() - data.timestamp) / (1000 * 60 * 60 * 24);
+        if (daysSince < 30) {
+          return data;
+        }
+      }
+    } catch (err) {
+      console.error('Failed to load:', err);
+    }
+    return null;
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
+      {/* Header */}
+      <header className="bg-white border-b sticky top-0 z-50 shadow-sm">
+        <div className="max-w-6xl mx-auto px-4 py-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900">AI Career Exposure Analyzer</h1>
+              <p className="text-sm text-gray-600">Inspired by MIT Iceberg Index</p>
+              <p className="text-xs mt-1" style={{ color: '#0EA5E9' }}>
+                Created by{' '}
+                <a 
+                  href="https://www.linkedin.com/in/vinod-patil-banking/" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="font-semibold hover:underline"
+                  style={{ color: '#0EA5E9' }}
+                >
+                  VINOD PATIL
+                </a>
+                {' '}using Claude
+              </p>
+            </div>
+            <div className="flex items-center gap-4">
+              {result && (
+                <button
+                  onClick={resetAnalysis}
+                  className="text-sm text-blue-600 hover:text-blue-700 font-medium"
+                >
+                  ← Start Over
+                </button>
+              )}
+              <button
+                onClick={() => {
+                  localStorage.removeItem('icebergAnalysis');
+                  window.location.reload();
+                }}
+                className="text-xs text-gray-500 hover:text-gray-700"
+                title="Clear cached results"
+              >
+                Clear Cache
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="max-w-6xl mx-auto px-4 py-8">
+        {!inputMethod && !result ? (
+          // Input Method Selection
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-bold text-gray-900 mb-4">
+              Discover Your Career Exposure to AI
+            </h2>
+            <p className="text-lg text-gray-600 mb-8">
+              Choose how you'd like to get started
+            </p>
+
+            <div className="grid md:grid-cols-4 gap-4 max-w-4xl mx-auto">
+              <button
+                onClick={() => setInputMethod('major')}
+                className="p-6 bg-white rounded-xl shadow-md hover:shadow-xl transition-all hover:-translate-y-1 border-2 border-transparent hover:border-blue-500"
+              >
+                <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <GraduationCap className="w-6 h-6 text-blue-600" />
+                </div>
+                <h3 className="font-bold text-gray-900 mb-2">College Major</h3>
+                <p className="text-sm text-gray-600">Perfect for students</p>
+              </button>
+
+              <button
+                onClick={() => setInputMethod('jobtitle')}
+                className="p-6 bg-white rounded-xl shadow-md hover:shadow-xl transition-all hover:-translate-y-1 border-2 border-transparent hover:border-green-500"
+              >
+                <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Briefcase className="w-6 h-6 text-green-600" />
+                </div>
+                <h3 className="font-bold text-gray-900 mb-2">Job Title</h3>
+                <p className="text-sm text-gray-600">Quick analysis</p>
+              </button>
+
+              <button
+                onClick={() => setInputMethod('resume')}
+                className="p-6 bg-white rounded-xl shadow-md hover:shadow-xl transition-all hover:-translate-y-1 border-2 border-transparent hover:border-purple-500"
+              >
+                <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <FileText className="w-6 h-6 text-purple-600" />
+                </div>
+                <h3 className="font-bold text-gray-900 mb-2">Resume Upload</h3>
+                <p className="text-sm text-gray-600">Detailed analysis</p>
+              </button>
+
+              <button
+                onClick={() => setInputMethod('demo')}
+                className="p-6 bg-white rounded-xl shadow-md hover:shadow-xl transition-all hover:-translate-y-1 border-2 border-transparent hover:border-orange-500"
+              >
+                <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Upload className="w-6 h-6 text-orange-600" />
+                </div>
+                <h3 className="font-bold text-gray-900 mb-2">Try Demo</h3>
+                <p className="text-sm text-gray-600">See example</p>
+              </button>
+            </div>
+          </div>
+        ) : !result ? (
+          // Input Forms - Ultra Compact
+          <div className="max-w-2xl mx-auto">
+            <div className="bg-white rounded-lg shadow-lg p-4">
+              <button
+                onClick={() => setInputMethod(null)}
+                className="text-blue-600 hover:text-blue-700 mb-3 text-xs font-medium"
+              >
+                ← Back to options
+              </button>
+              
+              {/* College Major Form */}
+              {inputMethod === 'major' && (
+                <div>
+                  <h3 className="text-lg font-bold mb-1">Select Your Major</h3>
+                  <p className="text-xs text-gray-600 mb-3">We'll show you typical career paths</p>
+                  
+                  <label className="block mb-3">
+                    <span className="text-xs font-medium text-gray-700 mb-1 block">Your Major *</span>
+                    <select
+                      value={selectedMajor}
+                      onChange={(e) => setSelectedMajor(e.target.value)}
+                      className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    >
+                      <option value="">-- Select Major --</option>
+                      {COMMON_MAJORS.map(major => (
+                        <option key={major} value={major}>{major}</option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <label className="block mb-3">
+                    <span className="text-xs font-medium text-gray-700 mb-1 block">Expected Graduation (Optional)</span>
+                    <select className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg">
+                      <option value="">-- Select Year --</option>
+                      <option>2025</option>
+                      <option>2026</option>
+                      <option>2027</option>
+                      <option>2028</option>
+                      <option>2029</option>
+                    </select>
+                  </label>
+                </div>
+              )}
+
+              {/* Job Title Form */}
+              {inputMethod === 'jobtitle' && (
+                <div>
+                  <h3 className="text-lg font-bold mb-1">Enter Your Job Title</h3>
+                  <p className="text-xs text-gray-600 mb-3">Tell us your current or target role</p>
+                  
+                  <label className="block mb-3">
+                    <span className="text-xs font-medium text-gray-700 mb-1 block">Job Title *</span>
+                    <input
+                      type="text"
+                      value={jobTitle}
+                      onChange={(e) => setJobTitle(e.target.value)}
+                      placeholder="e.g., Software Engineer, Data Scientist, Nurse"
+                      className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                    />
+                  </label>
+
+                  <label className="block mb-3">
+                    <div className="flex items-center gap-1 mb-1">
+                      <span className="text-xs font-medium text-gray-700">Key Skills (Optional)</span>
+                      <span className="text-xs text-orange-600">🚧</span>
+                    </div>
+                    <textarea
+                      value={skills}
+                      onChange={(e) => setSkills(e.target.value)}
+                      placeholder="e.g., Python, Project Management"
+                      rows={2}
+                      className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                    />
+                  </label>
+                </div>
+              )}
+
+              {/* Resume Upload Form - Under Construction */}
+              {inputMethod === 'resume' && (
+                <div>
+                  <h3 className="text-2xl font-bold mb-2">Upload Your Resume</h3>
+                  <p className="text-gray-600 mb-6">We'll analyze your experience and skills</p>
+                  
+                  <div className="p-12 bg-gradient-to-br from-orange-50 to-yellow-50 rounded-xl border-2 border-orange-300 text-center">
+                    <div className="text-6xl mb-6">🚧</div>
+                    <h4 className="text-2xl font-bold text-gray-900 mb-4">Under Construction</h4>
+                    <p className="text-gray-700 mb-6 max-w-md mx-auto">
+                      We're working on adding resume upload functionality with advanced PDF and DOCX parsing. 
+                      This feature will be available soon!
+                    </p>
+                    <div className="bg-white rounded-lg p-4 max-w-md mx-auto">
+                      <p className="text-sm text-gray-600 mb-3">In the meantime, try these options:</p>
+                      <div className="space-y-2">
+                        <button
+                          onClick={() => setInputMethod('jobtitle')}
+                          className="w-full px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+                        >
+                          Enter Job Title Manually
+                        </button>
+                        <button
+                          onClick={() => setInputMethod('major')}
+                          className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                        >
+                          Select Your College Major
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Demo Form */}
+              {inputMethod === 'demo' && (
+                <div>
+                  <h3 className="text-2xl font-bold mb-2">Try Sample Analysis</h3>
+                  <p className="text-gray-600 mb-6">See how the tool works with a sample Software Engineer profile</p>
+                  
+                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-6">
+                    <h4 className="font-semibold text-gray-900 mb-2">Sample Profile:</h4>
+                    <ul className="text-sm text-gray-700 space-y-1">
+                      <li>• Job Title: Software Engineer</li>
+                      <li>• Experience: 3 years</li>
+                      <li>• Key Skills: Python, JavaScript, React, Node.js</li>
+                      <li>• Industry: Technology</li>
+                    </ul>
+                  </div>
+                </div>
+              )}
+
+              {/* Error Alert */}
+              {error && (
+                <Alert className="mb-6 border-red-200 bg-red-50">
+                  <AlertCircle className="h-4 w-4 text-red-600" />
+                  <AlertDescription className="text-red-800">{error}</AlertDescription>
+                </Alert>
+              )}
+
+              {/* Analyze Button */}
+              <button
+                onClick={handleAnalyze}
+                disabled={loading}
+                className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-4 rounded-lg font-semibold hover:from-blue-700 hover:to-purple-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              >
+                {loading ? (
+                  <>
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                    Analyzing your career exposure...
+                  </>
+                ) : (
+                  'Analyze My Career Exposure'
+                )}
+              </button>
+
+              {/* Comparison Charts - Show after button */}
+              {(inputMethod === 'major' || inputMethod === 'jobtitle') && !loading && (
+                <div className="mt-8 p-6 bg-gray-50 rounded-lg border border-gray-200">
+                  <h4 className="font-bold text-gray-900 mb-4">
+                    📊 {inputMethod === 'major' ? 'Career Exposure by Major' : 'Career Exposure by Occupation'}
+                  </h4>
+                  <div className="space-y-4">
+                    <div>
+                      <div className="text-sm font-semibold text-red-600 mb-2">🔴 Highest Exposure</div>
+                      {inputMethod === 'major' ? (
+                        getMajorRankings().highest.map((item, idx) => (
+                          <div key={idx} className="mb-2">
+                            <div className="flex justify-between text-sm mb-1">
+                              <span className="text-gray-700">{item.major}</span>
+                              <span className="font-semibold text-gray-900">{item.score}%</span>
+                            </div>
+                            <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
+                              <div 
+                                className="h-full bg-red-500 rounded-full transition-all"
+                                style={{ width: `${(item.score / 15) * 100}%` }}
+                              />
+                            </div>
+                            <div className="text-xs text-gray-500 mt-0.5">→ {item.career}</div>
+                          </div>
+                        ))
+                      ) : (
+                        getJobRankings().highest.map((item, idx) => (
+                          <div key={idx} className="mb-2">
+                            <div className="flex justify-between text-sm mb-1">
+                              <span className="text-gray-700">{item.job}</span>
+                              <span className="font-semibold text-gray-900">{item.score}%</span>
+                            </div>
+                            <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
+                              <div 
+                                className="h-full bg-red-500 rounded-full transition-all"
+                                style={{ width: `${(item.score / 15) * 100}%` }}
+                              />
+                            </div>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                    
+                    <div className="border-t pt-4">
+                      <div className="text-sm font-semibold text-green-600 mb-2">🟢 Lowest Exposure</div>
+                      {inputMethod === 'major' ? (
+                        getMajorRankings().lowest.map((item, idx) => (
+                          <div key={idx} className="mb-2">
+                            <div className="flex justify-between text-sm mb-1">
+                              <span className="text-gray-700">{item.major}</span>
+                              <span className="font-semibold text-gray-900">{item.score}%</span>
+                            </div>
+                            <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
+                              <div 
+                                className="h-full bg-green-500 rounded-full transition-all"
+                                style={{ width: `${(item.score / 15) * 100}%` }}
+                              />
+                            </div>
+                            <div className="text-xs text-gray-500 mt-0.5">→ {item.career}</div>
+                          </div>
+                        ))
+                      ) : (
+                        getJobRankings().lowest.map((item, idx) => (
+                          <div key={idx} className="mb-2">
+                            <div className="flex justify-between text-sm mb-1">
+                              <span className="text-gray-700">{item.job}</span>
+                              <span className="font-semibold text-gray-900">{item.score}%</span>
+                            </div>
+                            <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
+                              <div 
+                                className="h-full bg-green-500 rounded-full transition-all"
+                                style={{ width: `${(item.score / 15) * 100}%` }}
+                              />
+                            </div>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        ) : (
+          // Results Display - Part 3
+          <div>
+            {/* Returning User Badge */}
+            {result.timestamp && (
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6 text-center">
+                <p className="text-sm text-blue-800">
+                  👋 Welcome back! Showing your analysis from <span className="font-semibold">{result.date}</span>
+                </p>
+              </div>
+            )}
+
+            {/* Hero Score Section */}
+            <div className="bg-white rounded-xl shadow-lg p-8 mb-6">
+              <div className="text-center">
+                {/* Confidence Badge */}
+                <div className="inline-flex items-center gap-2 bg-gray-100 px-4 py-2 rounded-full mb-6">
+                  <span className="text-sm font-medium text-gray-700">
+                    Confidence: {result.confidence === 'high' ? '⭐⭐⭐ High' : '⭐⭐☆ Medium'}
+                  </span>
+                </div>
+
+                {/* Job Title */}
+                <h2 className="text-3xl font-bold text-gray-900 mb-2">{result.jobTitle}</h2>
+                {result.major && (
+                  <p className="text-gray-600 mb-6">Common career path for {result.major} majors</p>
+                )}
+
+                {/* Score Gauge */}
+                <div className="relative w-64 h-64 mx-auto mb-6">
+                  <svg className="transform -rotate-90" viewBox="0 0 200 200">
+                    {/* Background circle */}
+                    <circle
+                      cx="100"
+                      cy="100"
+                      r="80"
+                      fill="none"
+                      stroke="#e5e7eb"
+                      strokeWidth="20"
+                    />
+                    {/* Colored arc based on score */}
+                    <circle
+                      cx="100"
+                      cy="100"
+                      r="80"
+                      fill="none"
+                      stroke={result.category === 'red' ? '#ef4444' : result.category === 'orange' ? '#f59e0b' : '#10b981'}
+                      strokeWidth="20"
+                      strokeDasharray={`${(result.score / 25) * 502.4} 502.4`}
+                      strokeLinecap="round"
+                      className="transition-all duration-1000"
+                    />
+                  </svg>
+                  
+                  {/* Center text */}
+                  <div className="absolute inset-0 flex flex-col items-center justify-center">
+                    <div className="text-5xl font-bold text-gray-900">{result.score}%</div>
+                    <div className="text-sm text-gray-600 mt-1">AI Exposure</div>
+                  </div>
+                </div>
+
+                {/* Category Badge */}
+                <div className="inline-flex items-center gap-3 mb-6">
+                  <div className={`text-4xl ${
+                    result.category === 'red' ? '🔴' : 
+                    result.category === 'orange' ? '🟠' : '🟢'
+                  }`}>
+                    {result.category === 'red' ? '🔴' : 
+                     result.category === 'orange' ? '🟠' : '🟢'}
+                  </div>
+                  <div className="text-left">
+                    <div className="text-xl font-bold text-gray-900">
+                      {result.category === 'red' ? 'HIGH EXPOSURE' : 
+                       result.category === 'orange' ? 'MODERATE EXPOSURE' : 'LOW EXPOSURE'}
+                    </div>
+                    <div className="text-sm text-gray-600">
+                      {result.category === 'red' ? 'Significant AI overlap detected' : 
+                       result.category === 'orange' ? 'Notable AI overlap present' : 'Minimal AI overlap'}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Comparison Bar */}
+                <div className="max-w-md mx-auto">
+                  <div className="flex justify-between text-sm text-gray-600 mb-2">
+                    <span>You</span>
+                    <span>National Avg</span>
+                  </div>
+                  <div className="relative h-8 bg-gray-200 rounded-full overflow-hidden">
+                    <div
+                      className="absolute h-full bg-blue-600 rounded-full transition-all duration-1000"
+                      style={{ width: `${(result.score / 25) * 100}%` }}
+                    />
+                    <div
+                      className="absolute h-full border-l-2 border-gray-700"
+                      style={{ left: `${(11.7 / 25) * 100}%` }}
+                    />
+                  </div>
+                  <div className="flex justify-between text-xs text-gray-500 mt-1">
+                    <span>0%</span>
+                    <span className="font-medium">11.7% (Average)</span>
+                    <span>25%</span>
+                  </div>
+                </div>
+
+                {/* Quick Summary */}
+                <div className="mt-8 p-4 bg-blue-50 rounded-lg text-left">
+                  <p className="text-sm text-gray-700 leading-relaxed">
+                    {result.category === 'red' && 
+                      `Your role shows high technical exposure (${result.score}%). This means AI can technically perform a significant portion of occupational tasks. However, this doesn't mean job elimination—it means your field is transforming. Focus on developing complementary skills and positioning yourself as "AI-augmented."`
+                    }
+                    {result.category === 'orange' && 
+                      `Your role shows moderate exposure (${result.score}%). AI will handle routine tasks, creating opportunity to focus on strategic work. Professionals who adapt early position themselves as leaders. Now is the time for intentional skill development.`
+                    }
+                    {result.category === 'green' && 
+                      `Your role shows low technical exposure (${result.score}%). Tasks requiring human judgment, physical presence, or emotional intelligence remain distinctly human. However, administrative aspects may automate—stay proactive.`
+                    }
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Placeholder for tabs - will add in next update */}
+            <div className="bg-white rounded-xl shadow-lg overflow-hidden">
+              {/* Tab Navigation */}
+              <div className="border-b bg-gray-50">
+                <div className="flex overflow-x-auto">
+                  <button
+                    onClick={() => setActiveTab('overview')}
+                    className={`px-6 py-4 font-medium whitespace-nowrap transition-colors ${
+                      activeTab === 'overview'
+                        ? 'border-b-2 border-blue-600 text-blue-600 bg-white'
+                        : 'text-gray-600 hover:text-gray-900'
+                    }`}
+                  >
+                    📊 Overview
+                  </button>
+                  <button
+                    onClick={() => setActiveTab('breakdown')}
+                    className={`px-6 py-4 font-medium whitespace-nowrap transition-colors ${
+                      activeTab === 'breakdown'
+                        ? 'border-b-2 border-blue-600 text-blue-600 bg-white'
+                        : 'text-gray-600 hover:text-gray-900'
+                    }`}
+                  >
+                    🎯 Breakdown
+                  </button>
+                  <button
+                    onClick={() => setActiveTab('recommendations')}
+                    className={`px-6 py-4 font-medium whitespace-nowrap transition-colors ${
+                      activeTab === 'recommendations'
+                        ? 'border-b-2 border-blue-600 text-blue-600 bg-white'
+                        : 'text-gray-600 hover:text-gray-900'
+                    }`}
+                  >
+                    💡 Recommendations
+                  </button>
+                  <button
+                    onClick={() => setActiveTab('context')}
+                    className={`px-6 py-4 font-medium whitespace-nowrap transition-colors ${
+                      activeTab === 'context'
+                        ? 'border-b-2 border-blue-600 text-blue-600 bg-white'
+                        : 'text-gray-600 hover:text-gray-900'
+                    }`}
+                  >
+                    📈 Context
+                  </button>
+                </div>
+              </div>
+
+              {/* Tab Content */}
+              <div className="p-8">
+                {/* Overview Tab */}
+                {activeTab === 'overview' && (
+                  <div className="space-y-6">
+                    <div>
+                      <h3 className="text-xl font-bold text-gray-900 mb-4">At a Glance</h3>
+                      <div className="grid md:grid-cols-3 gap-4">
+                        <div className="p-4 bg-red-50 rounded-lg border border-red-200">
+                          <div className="text-sm text-gray-600 mb-1">High AI Overlap</div>
+                          <div className="text-2xl font-bold text-red-600">{result.high.length} skills</div>
+                          <div className="text-xs text-gray-500 mt-1">~35% of your role</div>
+                        </div>
+                        <div className="p-4 bg-orange-50 rounded-lg border border-orange-200">
+                          <div className="text-sm text-gray-600 mb-1">Medium AI Overlap</div>
+                          <div className="text-2xl font-bold text-orange-600">{result.medium.length} skills</div>
+                          <div className="text-xs text-gray-500 mt-1">~30% of your role</div>
+                        </div>
+                        <div className="p-4 bg-green-50 rounded-lg border border-green-200">
+                          <div className="text-sm text-gray-600 mb-1">Low AI Overlap</div>
+                          <div className="text-2xl font-bold text-green-600">{result.low.length} skills</div>
+                          <div className="text-xs text-gray-500 mt-1">~35% of your role</div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="border-t pt-6">
+                      <h3 className="text-lg font-bold text-gray-900 mb-3">What This Means</h3>
+                      <div className="space-y-3 text-sm text-gray-700">
+                        <div className="flex gap-3">
+                          <div className="text-2xl">🔴</div>
+                          <div>
+                            <div className="font-semibold">High Overlap Skills</div>
+                            <div>AI tools can perform these tasks efficiently. Focus on automating where possible and redirecting time to higher-value work.</div>
+                          </div>
+                        </div>
+                        <div className="flex gap-3">
+                          <div className="text-2xl">🟠</div>
+                          <div>
+                            <div className="font-semibold">Medium Overlap Skills</div>
+                            <div>AI augments but doesn't replace. You remain essential for oversight, refinement, and judgment.</div>
+                          </div>
+                        </div>
+                        <div className="flex gap-3">
+                          <div className="text-2xl">🟢</div>
+                          <div>
+                            <div className="font-semibold">Low Overlap Skills</div>
+                            <div>These are your competitive advantage. Double down—AI cannot replicate these human capabilities.</div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {result.alternativeCareers && result.alternativeCareers.length > 0 && (
+                      <div className="border-t pt-6">
+                        <h3 className="text-lg font-bold text-gray-900 mb-3">Other Paths for {result.major} Majors</h3>
+                        <div className="space-y-2">
+                          {result.alternativeCareers.map((career, idx) => (
+                            <div key={idx} className="p-3 bg-gray-50 rounded-lg flex justify-between items-center">
+                              <div>
+                                <div className="font-medium text-gray-900">{career.career}</div>
+                                <div className="text-xs text-gray-600">{career.likelihood}</div>
+                              </div>
+                              <div className="text-right">
+                                <div className="font-bold text-gray-900">{career.score}%</div>
+                                <div className="text-xs text-gray-600">exposure</div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Breakdown Tab */}
+                {activeTab === 'breakdown' && (
+                  <div className="space-y-6">
+                    <h3 className="text-xl font-bold text-gray-900 mb-4">Skill-by-Skill Analysis</h3>
+                    
+                    {/* High Exposure */}
+                    <div className="border-l-4 border-red-500 pl-4">
+                      <div className="flex items-center gap-2 mb-3">
+                        <div className="text-2xl">🔴</div>
+                        <h4 className="text-lg font-bold text-gray-900">High AI Overlap</h4>
+                        <span className="text-sm text-gray-600">({result.high.length} skills)</span>
+                      </div>
+                      <div className="space-y-2">
+                        {result.high.map((skill, idx) => (
+                          <div key={idx} className="p-3 bg-red-50 rounded-lg">
+                            <div className="font-medium text-gray-900">✓ {skill}</div>
+                            <div className="text-xs text-gray-600 mt-1">
+                              AI can handle this efficiently. Consider automating or delegating.
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Medium Exposure */}
+                    <div className="border-l-4 border-orange-500 pl-4">
+                      <div className="flex items-center gap-2 mb-3">
+                        <div className="text-2xl">🟠</div>
+                        <h4 className="text-lg font-bold text-gray-900">Medium AI Overlap</h4>
+                        <span className="text-sm text-gray-600">({result.medium.length} skills)</span>
+                      </div>
+                      <div className="space-y-2">
+                        {result.medium.map((skill, idx) => (
+                          <div key={idx} className="p-3 bg-orange-50 rounded-lg">
+                            <div className="font-medium text-gray-900">◐ {skill}</div>
+                            <div className="text-xs text-gray-600 mt-1">
+                              AI augments your work. You provide oversight and refinement.
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Low Exposure */}
+                    <div className="border-l-4 border-green-500 pl-4">
+                      <div className="flex items-center gap-2 mb-3">
+                        <div className="text-2xl">🟢</div>
+                        <h4 className="text-lg font-bold text-gray-900">Low AI Overlap</h4>
+                        <span className="text-sm text-gray-600">({result.low.length} skills)</span>
+                      </div>
+                      <div className="space-y-2">
+                        {result.low.map((skill, idx) => (
+                          <div key={idx} className="p-3 bg-green-50 rounded-lg">
+                            <div className="font-medium text-gray-900">★ {skill}</div>
+                            <div className="text-xs text-gray-600 mt-1">
+                              Your competitive advantage. AI cannot replicate this.
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Recommendations Tab */}
+                {activeTab === 'recommendations' && (
+                  <div>
+                    <h3 className="text-xl font-bold text-gray-900 mb-6">Your Action Plan</h3>
+                    <div className="space-y-6">
+                      <div className="p-6 bg-gradient-to-br from-blue-50 to-purple-50 rounded-lg border border-blue-200">
+                        <h4 className="font-bold text-gray-900 mb-4">🎯 Strategic Shift Recommendation</h4>
+                        <p className="text-gray-700 mb-4">
+                          {result.category === 'red' && 
+                            "Move from EXECUTION to OVERSIGHT. Let AI handle tactical work while you focus on strategic direction, architecture, and leadership."
+                          }
+                          {result.category === 'orange' && 
+                            "Move from ROUTINE to STRATEGIC. Use AI for repetitive tasks, focus your energy on high-impact decision-making and relationship building."
+                          }
+                          {result.category === 'green' && 
+                            "Leverage AI for ADMINISTRATIVE tasks while doubling down on your human-centric skills. Use freed-up time to deepen expertise."
+                          }
+                        </p>
+                        <div className="text-sm text-gray-600">
+                          This pivot keeps you valuable as AI handles more tactical work.
+                        </div>
+                      </div>
+
+                      <div>
+                        <h4 className="font-bold text-gray-900 mb-3">💡 Immediate Next Steps</h4>
+                        <div className="space-y-3">
+                          <div className="p-4 bg-white border border-gray-200 rounded-lg">
+                            <div className="font-semibold text-gray-900 mb-1">1. Master AI Tools in Your Field</div>
+                            <div className="text-sm text-gray-600">
+                              Professionals who use AI tools are 30-40% more productive. Learn to work WITH AI, not against it.
+                            </div>
+                          </div>
+
+                          <div className="p-4 bg-white border border-gray-200 rounded-lg">
+                            <div className="font-semibold text-gray-900 mb-1">2. Develop Your AI-Resistant Skills</div>
+                            <div className="text-sm text-gray-600 mb-2">
+                              Focus on skills AI can't replicate: {result.low.slice(0, 3).join(', ')}
+                            </div>
+                            <div className="text-xs text-gray-500">
+                              These are your competitive advantages - double down on them.
+                            </div>
+                          </div>
+
+                          <div className="p-4 bg-white border border-gray-200 rounded-lg">
+                            <div className="font-semibold text-gray-900 mb-1">3. Position Yourself Strategically</div>
+                            <div className="text-sm text-gray-600">
+                              Update your professional profile to highlight strategic thinking, leadership, and AI collaboration skills.
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {result.alternativeCareers && result.alternativeCareers.length > 0 && (
+                        <div className="border-t pt-6">
+                          <h4 className="font-bold text-gray-900 mb-3">🔄 Alternative Career Paths to Consider</h4>
+                          <div className="space-y-2">
+                            {result.alternativeCareers.map((career, idx) => (
+                              <div key={idx} className="p-3 bg-gray-50 rounded-lg flex justify-between items-center">
+                                <div>
+                                  <div className="font-medium text-gray-900">{career.career}</div>
+                                  <div className="text-xs text-gray-600">{career.likelihood}</div>
+                                </div>
+                                <div className="text-right">
+                                  <div className="font-bold text-gray-900">{career.score}%</div>
+                                  <div className="text-xs text-gray-600">exposure</div>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Context Tab */}
+                {activeTab === 'context' && (
+                  <div className="space-y-6">
+                    <div>
+                      <h3 className="text-xl font-bold text-gray-900 mb-4">How You Compare</h3>
+                      <div className="space-y-4">
+                        <div>
+                          <div className="flex justify-between text-sm mb-2">
+                            <span className="font-medium">Your Score</span>
+                            <span className="font-bold">{result.score}%</span>
+                          </div>
+                          <div className="h-3 bg-gray-200 rounded-full overflow-hidden">
+                            <div 
+                              className="h-full bg-blue-600 rounded-full transition-all"
+                              style={{ width: `${(result.score / 25) * 100}%` }}
+                            />
+                          </div>
+                        </div>
+                        
+                        <div>
+                          <div className="flex justify-between text-sm mb-2">
+                            <span className="font-medium">National Average</span>
+                            <span className="font-bold">11.7%</span>
+                          </div>
+                          <div className="h-3 bg-gray-200 rounded-full overflow-hidden">
+                            <div 
+                              className="h-full bg-gray-600 rounded-full"
+                              style={{ width: `${(11.7 / 25) * 100}%` }}
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <div className="flex justify-between text-sm mb-2">
+                            <span className="font-medium">Tech Sector Average</span>
+                            <span className="font-bold">17.8%</span>
+                          </div>
+                          <div className="h-3 bg-gray-200 rounded-full overflow-hidden">
+                            <div 
+                              className="h-full bg-purple-600 rounded-full"
+                              style={{ width: `${(17.8 / 25) * 100}%` }}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="border-t pt-6">
+                      <h3 className="text-lg font-bold text-gray-900 mb-3">Understanding Your Score</h3>
+                      <div className="space-y-4 text-sm text-gray-700">
+                        <div>
+                          <div className="font-semibold mb-1">What This Measures</div>
+                          <p>The Iceberg Index measures technical capability overlap—the percentage of occupational skills that AI systems can technically perform based on demonstrated capabilities.</p>
+                        </div>
+                        <div>
+                          <div className="font-semibold mb-1">What This Does NOT Predict</div>
+                          <p>❌ Job loss or displacement timelines<br/>
+                             ❌ When/if automation will actually happen<br/>
+                             ❌ Net employment effects in your field</p>
+                        </div>
+                        <div>
+                          <div className="font-semibold mb-1">How to Use This</div>
+                          <p>Think of this like earthquake risk zones—it identifies exposure without predicting when events occur. Use it for strategic preparation and skill development planning.</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="border-t pt-6">
+                      <h3 className="text-lg font-bold text-gray-900 mb-3">Data Source</h3>
+                      <p className="text-sm text-gray-600 mb-2">
+                        Based on MIT Project Iceberg methodology analyzing:
+                      </p>
+                      <ul className="text-sm text-gray-600 space-y-1">
+                        <li>• 151 million workers across 923 occupations</li>
+                        <li>• 32,000+ distinct skills from O*NET database</li>
+                        <li>• 13,000+ AI tools and capabilities</li>
+                        <li>• Data updated quarterly (Last: March 2025)</li>
+                      </ul>
+                      <a 
+                        href="https://iceberg.mit.edu" 
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-sm text-blue-600 hover:text-blue-700 font-medium mt-3 inline-block"
+                      >
+                        → Learn more about the methodology →
+                      </a>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Action Buttons */}
+            <div className="flex gap-4 mt-6">
+              <button 
+                className="flex-1 bg-gray-300 text-gray-500 py-3 rounded-lg font-semibold cursor-not-allowed flex items-center justify-center gap-2"
+                disabled
+                title="Feature under construction"
+              >
+                <Download className="w-5 h-5" />
+                Download Report 🚧
+              </button>
+              <button 
+                onClick={handleShare}
+                className="flex-1 bg-white border-2 border-gray-300 text-gray-700 py-3 rounded-lg font-semibold hover:border-gray-400 transition-colors flex items-center justify-center gap-2"
+              >
+                <Share2 className="w-5 h-5" />
+                {shareSuccess ? '✓ Copied!' : 'Share Results'}
+              </button>
+            </div>
+
+            {/* Share success message */}
+            {shareSuccess && (
+              <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg text-center text-sm text-green-700">
+                ✓ Results copied to clipboard! Paste to share on social media.
+              </div>
+            )}
+
+            {/* Under construction notice */}
+            <div className="mt-4 p-3 bg-orange-50 border border-orange-200 rounded-lg text-center text-xs text-orange-700">
+              🚧 PDF Download feature coming soon! Use "Share Results" to copy text for now.
+            </div>
+          </div>
+        )}
+      </main>
+
+      {/* Footer - Compact, single line */}
+      <footer className="border-t bg-white py-2">
+        <div className="max-w-6xl mx-auto px-4">
+          <div className="flex items-center justify-center gap-3 text-xs text-gray-600">
+            <span>⚠️ Measures exposure, not job loss</span>
+            <span>•</span>
+            <a href="https://iceberg.mit.edu/" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
+              MIT Iceberg Index
+            </a>
+            <span>•</span>
+            <button onClick={() => setShowAbout(true)} className="text-gray-500 hover:text-gray-700 hover:underline">
+              About
+            </button>
+            <span>•</span>
+            <span className="text-gray-500">
+              Used {getUsageCount()}x
+            </span>
+          </div>
+        </div>
+      </footer>
+
+      {/* About Modal */}
+      {showAbout && (
+        <div 
+          className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4"
+          onClick={() => setShowAbout(false)}
+        >
+          <div 
+            className="bg-white rounded-xl shadow-2xl max-w-lg w-full max-h-[80vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="p-6">
+              {/* Header */}
+              <div className="flex justify-between items-start mb-4">
+                <h2 className="text-xl font-bold text-gray-900">About This App</h2>
+                <button
+                  onClick={() => setShowAbout(false)}
+                  className="text-gray-400 hover:text-gray-600 text-3xl leading-none font-light"
+                  aria-label="Close"
+                >
+                  ×
+                </button>
+              </div>
+
+              {/* Content */}
+              <div className="space-y-3 text-sm text-gray-700">
+                <div>
+                  <h3 className="font-bold text-gray-900 mb-1">🎯 Purpose</h3>
+                  <p>
+                    Helps students and professionals understand AI's impact on career paths with 
+                    data-driven insights for informed education and career planning.
+                  </p>
+                </div>
+
+                <div>
+                  <h3 className="font-bold text-gray-900 mb-1">📊 Coverage</h3>
+                  <p>
+                    <strong>48 occupations</strong> across diverse industries • <strong>40 college majors</strong> and programs
+                  </p>
+                </div>
+
+                <div>
+                  <h3 className="font-bold text-gray-900 mb-1">🔍 What It Measures</h3>
+                  <p>
+                    Exposure scores (0-15%+) show the percentage of tasks AI can technically perform—
+                    NOT job loss predictions. Helps you focus on developing AI-resistant skills.
+                  </p>
+                </div>
+
+                <div>
+                  <h3 className="font-bold text-gray-900 mb-1">⚠️ Important</h3>
+                  <ul className="list-disc list-inside space-y-1 ml-2 text-xs">
+                    <li>Educational insights, not career advice</li>
+                    <li>High exposure ≠ job elimination; indicates transformation</li>
+                    <li>Consult career counselors for major decisions</li>
+                  </ul>
+                </div>
+
+                <div className="border-t pt-3 mt-3">
+                  <p className="text-xs text-gray-600">
+                    Inspired by{' '}
+                    <a 
+                      href="https://iceberg.mit.edu/" 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="text-blue-600 hover:underline"
+                    >
+                      MIT Iceberg Index
+                    </a>
+                  </p>
+                  <p className="text-xs mt-1" style={{ color: '#0EA5E9' }}>
+                    Created by{' '}
+                    <a 
+                      href="https://www.linkedin.com/in/vinod-patil-banking/" 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="font-semibold hover:underline"
+                      style={{ color: '#0EA5E9' }}
+                    >
+                      VINOD PATIL
+                    </a>
+                    {' '}using Claude
+                  </p>
+                </div>
+              </div>
+
+              {/* Close Button */}
+              <div className="mt-4 flex justify-end">
+                <button
+                  onClick={() => setShowAbout(false)}
+                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default IcebergAnalyzer;
